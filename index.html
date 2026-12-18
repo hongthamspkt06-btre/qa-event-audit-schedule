@@ -327,21 +327,22 @@ if(!o.lb)err='Content is required';else if(pend){if(!g('mo'))err='Expected month
 else{o={b:g('b'),t:g('t'),cs:g('cs'),res:g('res'),sc:g('sc'),ed:g('ed'),by:g('by')};if(!o.b||!o.t||!o.cs)err='Buyer, audit type and conducted date are required'}
 if(err){$('me').textContent=err;return}
 if(!CW){fail(new Error('Chưa kết nối Google Apps Script (API_URL) nên chỉ xem được'));return}
-const f=FM,bt=$('msv');bt.disabled=true;bt.textContent='Saving…';
-try{const col=f.kind=='ev'?'events':'records',it=f.it;
-if(it&&it.id){if(f.base)await apiPost({op:'set',col:'ovr',kind:f.kind,id:it.id,data:{f:o}});else await apiPost({op:'set',col,id:it.id,data:o})}else await apiPost({op:'add',col,data:o});
-await load();if(f.kind=='ev'&&!o.mo){CY=+o.a.slice(0,4);CM=+o.a.slice(5,7)-1}
-closeForm();rebuild()}catch(e){fail(e)}finally{bt.disabled=false;bt.textContent='Save'}};
-$('mdl').onclick=async()=>{if(!DCF){DCF=1;$('mdl').textContent='Confirm delete';return}
-try{const f=FM,it=f.it,col=f.kind=='ev'?'events':'records';if(f.base)await apiPost({op:'set',col:'ovr',kind:f.kind,id:it.id,data:{del:true}});else await apiPost({op:'delete',col,id:it.id});await load();closeForm();rebuild()}catch(e){fail(e)}};
-$('mrs').onclick=async()=>{try{await apiPost({op:'delete',col:'ovr',id:FM.it.id});await load();closeForm();rebuild()}catch(e){fail(e)}};
+const f=FM,col=f.kind=='ev'?'events':'records',it=f.it;let op;
+if(it&&it.id){op=f.base?{op:'set',col:'ovr',kind:f.kind,id:it.id,data:{f:o}}:{op:'set',col,id:it.id,data:o}}
+else op={op:'add',col,tmp:'t'+(++TMP)+Date.now().toString(36),data:o};
+if(f.kind=='ev'&&!o.mo){CY=+o.a.slice(0,4);CM=+o.a.slice(5,7)-1}
+closeForm();commit(op)};
+$('mdl').onclick=()=>{if(!DCF){DCF=1;$('mdl').textContent='Confirm delete';return}
+const f=FM,it=f.it,col=f.kind=='ev'?'events':'records';closeForm();
+commit(f.base?{op:'set',col:'ovr',kind:f.kind,id:it.id,data:{del:true}}:{op:'delete',col,id:it.id})};
+$('mrs').onclick=()=>{const it=FM.it;closeForm();commit({op:'delete',col:'ovr',id:it.id})};
 $('ae').onclick=()=>openForm('ev',null);$('xad').onclick=()=>openForm('rc',null);
 /* ================= Google Apps Script backend ================= */
 const API_URL='https://script.google.com/macros/s/AKfycbwmNDNHDnrZrstXlfKA95q_ClLi2S75JRfemKhq3t_jMBf-eiClDYS-J2hKPfHDWEDVZw/exec';   // <-- dán URL Web App (.../exec) sau khi deploy Code.gs
 let PW='',NEEDPW=false;try{PW=sessionStorage.getItem('qa_pw')||''}catch(e){}
 const setSt=(c,m)=>{const s=$('st');s.className='st'+(c?' '+c:'');s.textContent=m};
 const banner=m=>{const b=$('eb');b.textContent=m||'';b.style.display=m?'block':'none'};
-async function apiGet(){const r=await fetch(API_URL+(API_URL.includes('?')?'&':'?')+'action=get&_='+Date.now());const j=await r.json();if(j.error)throw new Error(j.message);return j}
+async function apiGet(rev){const r=await fetch(API_URL+(API_URL.includes('?')?'&':'?')+'action=get'+(rev?'&rev='+rev:'')+'&_='+Date.now());const j=await r.json();if(j.error)throw new Error(j.message);return j}
 async function apiPost(body,retry){
 if(NEEDPW&&!PW&&!retry){const p=window.prompt('Nhập mật khẩu chỉnh sửa:');if(p==null)throw new Error('Đã huỷ');PW=p}
 const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pw:PW},body))});
@@ -349,11 +350,31 @@ const j=await r.json();
 if(j.error){if(j.code=='auth'){PW='';try{sessionStorage.removeItem('qa_pw')}catch(e){}if(!retry){const p=window.prompt('Nhập mật khẩu chỉnh sửa:');if(p!=null){PW=p;const x=await apiPost(body,1);try{sessionStorage.setItem('qa_pw',p)}catch(e){}return x}}}throw new Error(j.message)}
 return j}
 const okD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
-async function load(){const j=await apiGet();NEEDPW=!!j.needPw;ST.cfg=Object.assign({baseEv:true,baseRc:true},j.cfg||{});
+let REV=0,TMP=0,busy=false;const Q=[];
+const LSK='qa_cache_v2';
+function lsSave(){try{localStorage.setItem(LSK,JSON.stringify({rev:REV,needPw:NEEDPW,cfg:ST.cfg,events:ST.ev,records:ST.rc,ovr:ST.ov,updated:ST.upd}))}catch(e){}}
+function applyData(j){NEEDPW=!!j.needPw;ST.cfg=Object.assign({baseEv:true,baseRc:true},j.cfg||{});
 ST.ev=(j.events||[]).filter(e=>okD(e.a)).map(e=>normE(Object.assign({man:1},e)));
 ST.rc=(j.records||[]).filter(e=>okD(e.cs)).map(e=>normR(Object.assign({man:1},e)));
-ST.ov=j.ovr||{};ST.upd=j.updated||''}
-async function refresh(){if(!API_URL)return;const b=$('rf');b.disabled=true;setSt('','Syncing…');try{await load();banner('');rebuild();setSt('ok','✓ Synced')}catch(e){setSt('','Sync failed');banner('Không tải được dữ liệu: '+e.message)}finally{b.disabled=false}}
+ST.ov=j.ovr||{};ST.upd=j.updated||'';REV=j.rev||0;lsSave()}
+/* trả true nếu có dữ liệu mới được áp dụng */
+async function load(force){const j=await apiGet(force?0:REV);if(j.unchanged)return false;if(Q.length||busy)return false;applyData(j);return true}
+const idle=async()=>{while(busy||Q.length)await new Promise(r=>setTimeout(r,60))};
+/* áp dụng thay đổi ngay trên màn hình (optimistic) */
+function localApply(o){const ev=o.col=='events',arr=ev?ST.ev:ST.rc,nm=ev?normE:normR;
+if(o.op=='add')arr.push(nm(Object.assign({man:1,id:o.tmp},o.data)));
+else if(o.op=='set'&&o.col=='ovr')ST.ov[o.id]=o.data.del?{del:true,kind:o.kind}:{f:o.data.f,kind:o.kind};
+else if(o.op=='set'){const i=arr.findIndex(x=>x.id==o.id);if(i>=0)arr[i]=nm(Object.assign({man:1,id:o.id},o.data))}
+else if(o.op=='delete'){if(o.col=='ovr')delete ST.ov[o.id];else if(ev)ST.ev=ST.ev.filter(x=>x.id!=o.id);else ST.rc=ST.rc.filter(x=>x.id!=o.id)}}
+function commit(op){localApply(op);lsSave();Q.push(op);setSt('','Saving…');rebuild();pump()}
+async function pump(){if(busy)return;busy=true;
+try{while(Q.length){const ops=Q.splice(0,Q.length);ops.forEach(o=>{if(o.op=='add')o._t=o.tmp});
+const r=await apiPost({op:'batch',ops:ops.map(o=>{const c=Object.assign({},o);delete c._t;return c})});
+const mp=r.map||{};Object.keys(mp).forEach(t=>{ST.ev.concat(ST.rc).forEach(x=>{if(x.id==t)x.id=mp[t]});Q.forEach(o=>{if(o.id==t)o.id=mp[t]})});
+REV=r.rev||REV;if(r.updated)ST.upd=r.updated}
+busy=false;lsSave();setSt('ok','✓ Synced');$('ud').textContent='Update Date: '+(ST.upd?ST.upd.slice(0,10):'')}
+catch(e){Q.length=0;busy=false;banner('Lưu thất bại: '+e.message+' – đã hoàn tác thay đổi.');setSt('','Sync failed');try{if(await load(true))rebuild()}catch(x){}}}
+async function refresh(){if(!API_URL)return;const b=$('rf');b.disabled=true;setSt('','Syncing…');try{await idle();const ch=await load(true);banner('');if(ch)rebuild();setSt('ok','✓ Synced')}catch(e){setSt('','Sync failed');banner('Không tải được dữ liệu: '+e.message)}finally{b.disabled=false}}
 $('rf').onclick=refresh;
 
 /* ================= Excel export / upload (SheetJS) ================= */
@@ -411,10 +432,10 @@ $('usv').onclick=async()=>{if(!UP||(!UP.ev&&!UP.rc))return;if(!CW){$('uerr').tex
 const mode=document.querySelector('input[name=um]:checked').value;
 if(mode=='replace'&&!confirm('Replace existing '+[UP.ev?'events':'',UP.rc?'records':''].filter(Boolean).join(' and ')+' with the uploaded data?\nThis cannot be undone (use Export Excel first if you want a backup).'))return;
 const bt=$('usv');bt.disabled=true;bt.textContent='Importing…';
-try{await apiPost({op:'bulk',mode,events:UP.ev,records:UP.rc});await load();closeUpload();rebuild()}catch(e){$('uerr').textContent='Import failed: '+e.message}finally{bt.textContent='Import';bt.disabled=!UP}};
+try{await idle();applyData(await apiPost({op:'bulk',mode,events:UP.ev,records:UP.rc}));closeUpload();rebuild();setSt('ok','✓ Synced')}catch(e){$('uerr').textContent='Import failed: '+e.message}finally{bt.textContent='Import';bt.disabled=!UP}};
 $('urs').onclick=async()=>{if(!CW){$('uerr').textContent='Chưa kết nối Google Apps Script (API_URL)';return}
 if(!confirm('Discard ALL added/edited/uploaded data and go back to the original data built into index.html?'))return;
-try{await apiPost({op:'restore'});await load();closeUpload();rebuild()}catch(e){$('uerr').textContent='Restore failed: '+e.message}};
+try{await idle();applyData(await apiPost({op:'restore'}));closeUpload();rebuild();setSt('ok','✓ Synced')}catch(e){$('uerr').textContent='Restore failed: '+e.message}};
 function exportX(){if(!window.XLSX){alert('Chưa tải được thư viện SheetJS (cần internet).');return}
 const ev=D.slice().sort((x,y)=>x.a<y.a?-1:x.a>y.a?1:0).map(e=>({'Content':e.lb,'Type':e.t,'Buyer':e.k,'Start date':e.a,'End date':e.b&&e.b!=e.a?e.b:'','Date pending':e.mo?'Y':(e.wk?'W':''),'Remark':e.r||''}));
 const rc=R.slice().sort((x,y)=>x.b.localeCompare(y.b)||x.t.localeCompare(y.t)||(x.cs<y.cs?-1:1)).map(e=>({'Buyer':e.b,'Audit type':e.t,'Conducted date':e.cs,'Result':e.res||'','Score':e.sc||'','Expiry date':e.ed||'','Conducted by':e.by||''}));
@@ -426,13 +447,17 @@ XLSX.writeFile(wb,'QA_Dashboard_'+TS+'.xlsx')}
 $('xo').onclick=exportX;$('utp').onclick=exportX;
 
 /* ================= boot ================= */
+function enableUI(){document.body.classList.toggle('cw',CW);$('ae').hidden=$('xad').hidden=$('up').hidden=!CW}
 (async()=>{
-if(!API_URL){CW=false;$('st').textContent='View only (API_URL not set)';banner('API_URL chưa được cấu hình trong index.html – đang hiển thị dữ liệu gốc ở chế độ chỉ xem.');$('rf').disabled=true;rebuild();return}
-setSt('','Syncing…');
-try{await load();CW=true;setSt('ok','✓ Synced')}
-catch(e){CW=false;$('st').textContent='View only';banner('Không tải được dữ liệu từ Google Apps Script: '+e.message+'\nĐang hiển thị dữ liệu gốc (chỉ xem). Kiểm tra API_URL / deployment "Anyone".')}
-document.body.classList.toggle('cw',CW);$('ae').hidden=$('xad').hidden=$('up').hidden=!CW;
-rebuild();
-setInterval(()=>{if(document.hidden||!CW||!$('md').hidden||!$('um').hidden)return;load().then(rebuild).catch(()=>{})},180000);
+if(!API_URL){CW=false;setSt('','View only (API_URL not set)');banner('API_URL chưa được cấu hình trong index.html – đang hiển thị dữ liệu gốc ở chế độ chỉ xem.');$('rf').disabled=true;rebuild();return}
+/* 1) hiển thị ngay từ bản lưu trong trình duyệt (nếu có) */
+let cached=null;try{cached=JSON.parse(localStorage.getItem(LSK))}catch(e){}
+if(cached&&cached.events&&cached.records){NEEDPW=!!cached.needPw;ST.cfg=Object.assign({baseEv:true,baseRc:true},cached.cfg||{});ST.ev=cached.events.map(normE);ST.rc=cached.records.map(normR);ST.ov=cached.ovr||{};ST.upd=cached.updated||'';REV=cached.rev||0;CW=true;enableUI();setSt('','Syncing…');rebuild()}
+else setSt('','Loading…');
+/* 2) đồng bộ ngầm với backend */
+try{const ch=await load();CW=true;setSt('ok','✓ Synced');if(ch||!cached){enableUI();rebuild()}}
+catch(e){if(cached){setSt('','Offline (cached)');banner('Không kết nối được backend: '+e.message+'. Đang hiển thị bản lưu gần nhất; thay đổi sẽ không được lưu.')}
+else{CW=false;setSt('','View only');banner('Không tải được dữ liệu từ Google Apps Script: '+e.message+'\nĐang hiển thị dữ liệu gốc (chỉ xem). Kiểm tra API_URL / deployment "Anyone".');enableUI();rebuild()}}
+setInterval(()=>{if(document.hidden||!CW||busy||Q.length||!$('md').hidden||!$('um').hidden)return;load().then(c=>{if(c)rebuild()}).catch(()=>{})},120000);
 })();
 </script></body></html>
