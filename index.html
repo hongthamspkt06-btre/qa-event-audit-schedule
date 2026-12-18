@@ -25,6 +25,9 @@ button,input,select{font-family:inherit;color:var(--text)}
 .tb{background:#fff;border:1px solid var(--line);color:var(--text-dim);padding:8px 20px;border-radius:5px;cursor:pointer;font-weight:600}
 .tb:hover{border-color:var(--navy);color:var(--navy)}
 .tb.on,.tb.on:hover{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:none}
+.tbf{display:flex;gap:6px}
+.tbx button.pri{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+.tbx button.pri:hover{filter:brightness(1.15)}
 .tbx{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
 .st{color:var(--text-faint);margin-right:6px}.st.ok{color:var(--teal);font-weight:600}
 .tbx button{background:transparent;border:1px solid var(--line);color:var(--text-dim);padding:8px 14px;border-radius:5px;cursor:pointer;font-weight:500}
@@ -153,11 +156,10 @@ select{font-size:13px!important}
 <div id="eb"></div>
 <div class="wrap">
 <div class="tabs"><button class="tb on" data-v="s">QA Event</button><button class="tb" data-v="r">Audit &amp; Certification</button>
-<div class="tbx"><span class="st" id="st"></span><button id="rf" title="Reload data from Google Sheet">Refresh</button><button id="xo" title="Download current data as Excel">Export Excel</button><button id="up" hidden>Upload Excel</button></div></div>
+<div class="tbx"><span class="st" id="st"></span><span class="tbf" id="tbf-s"><select id="t"></select><select id="k"></select></span><button class="pri" id="ae" hidden>+ Add event</button><button class="pri" id="xad" style="display:none" hidden>+ Add record</button><button id="rf" title="Reload data from Google Sheet">Refresh</button><button id="xo" title="Download current data as Excel">Export Excel</button><button id="up" hidden>Upload Excel</button></div></div>
 
 <div id="vs">
 <section>
-<div class="sec-head"><div class="hr"><select id="t"></select><select id="k"></select><button class="pri" id="ae" hidden>+ Add event</button></div></div>
 <div class="panel">
 <div class="cb"><button class="nv" id="pv" title="Previous month">&#8249;</button><select id="cm"></select><select id="cy"></select><button class="nv" id="nx" title="Next month">&#8250;</button><button class="tdy" id="td">Today</button></div>
 <div class="lg" id="lg"></div>
@@ -173,7 +175,6 @@ select{font-size:13px!important}
 
 <div id="vr" hidden>
 <section>
-<div class="sec-head"><div class="hr"><button class="pri" id="xad" hidden>+ Add record</button></div></div>
 <div class="panel">
 <div class="fr"><div class="fc"><b>Year</b><select id="xy"></select></div><div class="fc"><b>Buyer</b><select id="xb"></select></div><div class="fc"><b>Audit Type</b><select id="xt"></select></div><div class="fc"><b>Result</b><select id="xr"></select></div><div class="fc"><b>Renewal Status</b><select id="xs"></select></div><div class="fc rb"><button id="xrs">Reset</button></div></div>
 <div class="dt"><table><thead><tr><th data-k="b">Buyer</th><th data-k="t">Audit Type</th><th data-k="rs">Result</th><th data-k="sc">Result Detail</th><th data-k="cd">Audit Date</th><th data-k="ex">Expiration Date (Days Left)</th><th data-k="by">Conducted By</th><th data-k="st">Status</th><th></th></tr></thead><tbody id="xtb"></tbody></table></div>
@@ -284,7 +285,7 @@ document.querySelectorAll('#vr th').forEach(th=>th.dataset.s=(th.dataset.k&&th.d
 document.querySelectorAll('#vr th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(!k)return;if(SK==k){if(SD>0)SD=-1;else{SK=null;SD=1}}else{SK=k;SD=1}renderR()});
 IDS.forEach(i=>$(i).onchange=renderR);
 $('xrs').onclick=()=>{IDS.forEach(i=>$(i).value=A);$('xy').value=YO.includes('2027')?'2027':A;SK=null;SD=1;renderR()};
-document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{RM=b.dataset.v=='r'?1:0;$('vs').hidden=!!RM;$('vr').hidden=!RM;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x==b));RM?renderR():renderS()});
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{RM=b.dataset.v=='r'?1:0;$('tbf-s').hidden=!!RM;$('ae').style.display=RM?'none':'';$('xad').style.display=RM?'':'none';$('vs').hidden=!!RM;$('vr').hidden=!RM;document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x==b));RM?renderR():renderS()});
 /* ---- data layer ---- */
 function rebuild(){
 $('ud').textContent='Update Date: '+(ST.upd?ST.upd.slice(0,10):'2026-12-17');
