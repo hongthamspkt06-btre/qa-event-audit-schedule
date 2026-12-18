@@ -32,6 +32,8 @@ button,input,select{font-family:inherit;color:var(--text)}
 .st{color:var(--text-faint);margin-right:6px}.st.ok{color:var(--teal);font-weight:600}
 .tbx button{background:transparent;border:1px solid var(--line);color:var(--text-dim);padding:8px 14px;border-radius:5px;cursor:pointer;font-weight:500}
 .tbx button:hover:not(:disabled){color:var(--text);border-color:var(--amber-dim)}
+.tbx #xo,.tbx #up{background:#1e7145;border:1px solid #155c37;color:#fff;font-weight:600}
+.tbx #xo:hover,.tbx #up:hover:not(:disabled){background:#176238;border-color:#0f4a2a;color:#fff}
 .tbx button:disabled{opacity:.45;cursor:default}
 
 /* section heads */
@@ -156,7 +158,7 @@ select{font-size:13px!important}
 <div id="eb"></div>
 <div class="wrap">
 <div class="tabs"><button class="tb on" data-v="s">QA Event</button><button class="tb" data-v="r">Audit &amp; Certification</button>
-<div class="tbx"><span class="st" id="st"></span><span class="tbf" id="tbf-s"><select id="t"></select><select id="k"></select></span><button class="pri" id="ae" hidden>+ Add event</button><button class="pri" id="xad" style="display:none" hidden>+ Add record</button><button id="rf" title="Reload data from Google Sheet">Refresh</button><button id="xo" title="Download current data as Excel">Export Excel</button><button id="up" hidden>Upload Excel</button></div></div>
+<div class="tbx"><span class="st" id="st"></span><span class="tbf" id="tbf-s"><select id="t"></select><select id="k"></select></span><button class="pri" id="ae" hidden>+ Add event</button><button class="pri" id="xad" style="display:none" hidden>+ Add record</button><button id="rf" title="Reload data from Google Sheet">Refresh</button><button id="xo" title="Download current data as Excel">⬇ Export Excel</button><button id="up" hidden>⬆ Upload Excel</button></div></div>
 
 <div id="vs">
 <section>
