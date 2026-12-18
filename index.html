@@ -336,7 +336,7 @@ try{const f=FM,it=f.it,col=f.kind=='ev'?'events':'records';if(f.base)await apiPo
 $('mrs').onclick=async()=>{try{await apiPost({op:'delete',col:'ovr',id:FM.it.id});await load();closeForm();rebuild()}catch(e){fail(e)}};
 $('ae').onclick=()=>openForm('ev',null);$('xad').onclick=()=>openForm('rc',null);
 /* ================= Google Apps Script backend ================= */
-const API_URL='';   // <-- dán URL Web App (.../exec) sau khi deploy Code.gs
+const API_URL='https://script.google.com/macros/s/AKfycbwmNDNHDnrZrstXlfKA95q_ClLi2S75JRfemKhq3t_jMBf-eiClDYS-J2hKPfHDWEDVZw/exec';   // <-- dán URL Web App (.../exec) sau khi deploy Code.gs
 let PW='',NEEDPW=false;try{PW=sessionStorage.getItem('qa_pw')||''}catch(e){}
 const banner=m=>{const b=$('eb');b.textContent=m||'';b.style.display=m?'block':'none'};
 async function apiGet(){const r=await fetch(API_URL+(API_URL.includes('?')?'&':'?')+'action=get&_='+Date.now());const j=await r.json();if(j.error)throw new Error(j.message);return j}
