@@ -60,26 +60,26 @@ button.pri:hover,#msv:hover,#usv:hover{filter:brightness(1.15)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:26px}
 .panel h3{font-weight:600;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line);color:var(--text)}
 .n{color:var(--text-faint);margin-bottom:8px}
-.cb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+.cb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--text-dim);margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
 
 /* KPI cards */
-.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:22px}
-.k .c{background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:16px 18px;position:relative;overflow:hidden}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.k .c{background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:6px 14px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .k .c::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--navy)}
 .k .c:nth-child(2)::before,.k .c:nth-child(4)::before{background:var(--red)}
 .k .c:nth-child(3)::before{background:var(--amber)}
 .k .c small{color:var(--text-faint);display:block}
-.k .c b{display:block;font-weight:700;margin-top:4px}
+.k .c b{display:block;font-weight:700;margin:0}
 .k .c:nth-child(2) b,.k .c:nth-child(4) b{color:var(--red)}
 
 /* calendar */
 .cal{border:1px solid var(--line);border-radius:6px;overflow-x:auto}
 .cwr{min-width:760px}
 .dow,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.dow div{background:var(--panel-2);color:var(--text-faint);font-weight:600;text-align:center;padding:8px;border-bottom:2px solid var(--navy)}
-.cl{min-height:104px;border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:4px;overflow:hidden}
+.dow div{background:var(--panel-2);color:var(--text-faint);font-weight:600;text-align:center;padding:5px;border-bottom:2px solid var(--navy)}
+.cl{min-height:clamp(72px,calc((100vh - 330px)/6),110px);border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:4px;overflow:hidden}
 .cl:nth-child(7n){border-right:0}
 .cl.out{background:color-mix(in srgb,var(--text-faint) 9%,#fff);opacity:.7}
 .cl.td{outline:2px solid var(--navy);outline-offset:-2px}
@@ -131,6 +131,7 @@ tbody tr:hover{background:var(--panel-2)}
 .ed{display:none;color:var(--text-faint)}.cw .ed{display:inline}
 .cw .el tbody tr,.cw .pi,.cw .dt tbody tr,.cw .ch{cursor:pointer}
 
+.cal-panel{padding:16px 20px}
 /* modal */
 .md{position:fixed;inset:0;background:rgba(20,28,45,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
 .mb{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:22px 24px;width:min(480px,100%);max-height:92vh;overflow:auto}
@@ -151,7 +152,7 @@ tbody tr:hover{background:var(--panel-2)}
 .tb{font-size:14px!important}
 select{font-size:13px!important}
 .sec-title-group,.sec-num,.sec-title{font-size:14px!important}
-.k .c b{font-size:22px!important}
+.k .c b{font-size:18px!important}
 .mb h3{font-size:14px!important}
 </style></head><body>
 <div class="header-band-wrap"><div id="topHeader">QA EVENT &amp; AUDIT SCHEDULE</div></div>
@@ -162,9 +163,8 @@ select{font-size:13px!important}
 
 <div id="vs">
 <section>
-<div class="panel">
+<div class="panel cal-panel">
 <div class="cb"><button class="nv" id="pv" title="Previous month">&#8249;</button><select id="cm"></select><select id="cy"></select><button class="nv" id="nx" title="Next month">&#8250;</button><button class="tdy" id="td">Today</button></div>
-<div class="lg" id="lg"></div>
 <div class="k" id="kp"></div>
 <div class="cal"><div class="cwr"><div class="dow"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div><div class="gr" id="gr"></div></div></div>
 </div>
@@ -218,7 +218,7 @@ function ids(arr,f){const seen={};arr.forEach(e=>{const b=hs(f(e)),n=seen[b]=(se
 ids(BD,e=>'e|'+e.a+'|'+e.c);ids(BR,e=>'r|'+e.b+'|'+e.t+'|'+e.cd+'|'+e.cs);
 function fill(id,vals,lab,all){$(id).innerHTML=(all===false?'':'<option value="'+A+'">'+(all||'All')+'</option>')+vals.map(v=>'<option value="'+esc(v)+'">'+esc(lab?lab(v):v)+'</option>').join('')}
 const cntBy=(a,f)=>{const o={};a.forEach(e=>o[f(e)]=(o[f(e)]||0)+1);return o};
-const SO=['Expired','Expiring ≤90d','Valid','No expiry','N/A','No result','Planned','Historical'];
+const SO=['Expired','Expiring ≤60d','Valid','No expiry','N/A','No result','Planned','Historical'];
 const TYC={'Audit':'#3f6fb0','Certification':'#2a8f95','Calibration':'#7b6bb3','Test':'#a9803a','Training / Evaluation':'#4f8f5b','Internal Assessment':'#7d8aa0','Update / List':'#8c7a6b','Other':'#8a94a3','Certificate expiry':'#5d6b82'};
 const BM={'A&F':'A&F / Pink','Mast / Pink':'A&F / Pink','JCP':'JCPenney'};
 const grp=k=>/^(GRS|Internal)/.test(k)?'Other':k,kmap=b=>{const m=BM[b]||b;return KS.includes(m)?m:'Other'};
@@ -230,17 +230,16 @@ R.forEach(e=>{e.bg=e.b.startsWith('Control Union')?'Other':e.b;e.rs=e.res||'No r
 cur={};R.forEach(e=>{if(e.res&&e.cs<=TS){const k=e.b+'|'+e.t;if(!cur[k]||e.cs>cur[k].cs)cur[k]=e}});
 R.forEach(e=>{e.dl=e.ed?Math.round((P(e.ed)-T0)/864e5):null;
 if(e.cs>TS){e.st='Planned';e.rs='Planned'}else if(!e.res)e.st='No result';else if(cur[e.b+'|'+e.t]!==e)e.st='Historical';
-else if(!e.ed)e.st=/not (limited|mentioned)|indefin/i.test(e.ex)?'No expiry':'N/A';else e.st=e.dl<0?'Expired':e.dl<=90?'Expiring ≤90d':'Valid'});
+else if(!e.ed)e.st=/not (limited|mentioned)|indefin/i.test(e.ex)?'No expiry':'N/A';else e.st=e.dl<0?'Expired':e.dl<=60?'Expiring ≤60d':'Valid'});
 YO=uniq(R.map(e=>e.y)).sort()}
 function deriveC(){
 KS=uniq(D.map(e=>e.kg));CH.length=0;
 D.forEach((e,i)=>{if(e.mo)return;let d=P(e.a),n=0;while(iso(d)<=e.b&&n<15){CH.push({i,d:iso(d),t:e.t,k:e.kg,x:e.lb,tt:e.c+(e.r?' — '+e.r:''),wk:e.wk});d=add(d,1);n++}});
 R.forEach(e=>{if(cur[e.b+'|'+e.t]===e&&e.ed)CH.push({i:'r'+e.id,d:e.ed,t:'Certificate expiry',k:kmap(e.b),x:'Expires: '+e.b+' · '+e.t,tt:e.b+' '+e.t+' — expires '+e.ed+' ('+(e.dl>=0?'+':'')+e.dl+' days)',ex:e})});
-CH.forEach((c,n)=>{c.n=n;c.due=c.ex?(c.ex.st=='Expired'||c.ex.st=='Expiring ≤90d'):(c.d>=TS&&c.d<=T14)});
+CH.forEach((c,n)=>{c.n=n;c.due=c.ex?(c.ex.st=='Expired'||c.ex.st=='Expiring ≤60d'):(c.d>=TS&&c.d<=T14)});
 const yrs=CH.map(c=>+c.d.slice(0,4));Y0=Math.min(...yrs,2027);Y1=Math.max(...yrs,2027)+1}
 let CY=2027,CM=0;const OPEN=new Set();
 $('cm').innerHTML=MO.map((m,i)=>'<option value="'+i+'">'+m+'</option>').join('');
-$('lg').innerHTML=Object.keys(TYC).map(t=>'<span><i style="--c:'+TYC[t]+'"></i>'+t+'</span>').join('')+'<span><i style="--c:var(--bad)"></i>Due soon (events ≤14 days, certificates ≤90 days or expired)</span>';
 const chip=c=>'<div class="ch'+(c.due?' due':'')+(c.ex?' xp':'')+(c.wk?' wk':'')+'" data-n="'+c.n+'"'+(c.due?'':' style="--c:'+TYC[c.t]+'"')+' title="'+esc(c.tt)+'">'+esc(c.x)+'</div>';
 function sync(){$('cm').value=CM;$('cy').value=CY}
 function openChip(n){const c=CH[n];if(!CW||!c)return;c.ex?openForm('rc',c.ex):openForm('ev',D[c.i])}
@@ -253,7 +252,7 @@ h+='<div class="cl'+(d.getMonth()!=CM?' out':'')+(s==TS?' td':'')+(d.getDay()==0
 $('gr').innerHTML=h;$('gr').querySelectorAll('.mr').forEach(b=>b.onclick=()=>{const d=b.dataset.d;OPEN.has(d)?OPEN.delete(d):OPEN.add(d);renderS()});
 $('gr').querySelectorAll('.ch').forEach(el=>el.onclick=()=>openChip(+el.dataset.n));
 const ev=vis.filter(c=>!c.ex),inM=new Set(ev.filter(c=>c.d.slice(0,7)==ym).map(c=>c.i)).size,due=new Set(ev.filter(c=>c.due).map(c=>c.i)).size;
-$('kp').innerHTML=[['Events in '+MO[CM]+' '+CY,inM],['Due within 14 days',due],['Certificates expiring ≤90d',vis.filter(c=>c.ex&&c.ex.st=='Expiring ≤90d').length],['Certificates expired',vis.filter(c=>c.ex&&c.ex.st=='Expired').length]].map(x=>'<div class="c"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
+$('kp').innerHTML=[['Events in '+MO[CM]+' '+CY,inM],['Due within 14 days',due],['Certificates expiring ≤60d',vis.filter(c=>c.ex&&c.ex.st=='Expiring ≤60d').length],['Certificates expired',vis.filter(c=>c.ex&&c.ex.st=='Expired').length]].map(x=>'<div class="c"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
 renderL(vis);sync()}
 let LD=1;const fd=s=>{const d=P(s);return(d.getMonth()+1)+'/'+d.getDate()},wd=s=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][P(s).getDay()];
 function renderL(vis){
@@ -277,11 +276,11 @@ const RS=[['xy','y'],['xb','bg'],['xt','t'],['xr','rs'],['xs','st']],IDS=RS.map(
 const KEY={b:'b',t:'t',rs:'rs',sc:'sn',cd:'cs',ex:'ed',by:'by',st:'st'};let SK=null,SD=1;
 const rflt=skip=>R.filter(e=>RS.every(([id,f])=>id==skip||$(id).value==A||e[f]==$(id).value));
 function refreshX(){RS.forEach(([id,f])=>{const cv=$(id).value;let v=uniq(rflt(id).map(e=>e[f]));if(cv!=A&&!v.includes(cv))v.push(cv);v=id=='xy'?YO.filter(x=>v.includes(x)):id=='xs'?SO.filter(x=>v.includes(x)):v.sort();fill(id,v);$(id).value=cv;if($(id).value!=cv)$(id).value=A})}
-const cls=v=>v=='Planned'?'plan':/^(Fail|Expired)$/.test(v)?'bad':v=='Expiring ≤90d'?'warn':/^(Pass|Valid)/.test(v)?'good':'';
+const cls=v=>v=='Planned'?'plan':/^(Fail|Expired)$/.test(v)?'bad':v=='Expiring ≤60d'?'warn':/^(Pass|Valid)/.test(v)?'good':'';
 function renderR(){refreshX();
 const rows=[...rflt()];
 rows.sort(SK?(a,b)=>{const f=KEY[SK],x=a[f]==null?'':a[f],y=b[f]==null?'':b[f];if(x===''||y==='')return x===y?0:x===''?1:-1;return(x<y?-1:x>y?1:0)*SD}:(a,b)=>a.b.localeCompare(b.b)||a.t.localeCompare(b.t)||(a.cs<b.cs?-1:1));
-$('xtb').innerHTML=rows.map(e=>'<tr'+(e.st=='Expired'||e.st=='Expiring ≤90d'?' class="rw"':'')+' data-r="'+R.indexOf(e)+'"><td>'+esc(e.b)+'</td><td>'+esc(e.t)+'</td><td><span class="tag '+cls(e.rs)+'">'+esc(e.rs)+'</span></td><td>'+(e.sn!=null?'Score: ':'')+esc(e.sc||'')+'</td><td>'+esc(e.cd)+'</td><td'+(e.st=='Expired'||e.st=='Expiring ≤90d'?' class="rd"':'')+'>'+(e.ed?e.ed+' ('+(e.dl>=0?'+':'')+e.dl+')':esc(e.ex||''))+'</td><td>'+esc(e.by||'')+'</td><td><span class="tag '+cls(e.st)+'">'+esc(e.st)+'</span></td><td class="ac"><span class="ed">✎</span></td></tr>').join('')||'<tr><td colspan="9">No matching records</td></tr>';
+$('xtb').innerHTML=rows.map(e=>'<tr'+(e.st=='Expired'||e.st=='Expiring ≤60d'?' class="rw"':'')+' data-r="'+R.indexOf(e)+'"><td>'+esc(e.b)+'</td><td>'+esc(e.t)+'</td><td><span class="tag '+cls(e.rs)+'">'+esc(e.rs)+'</span></td><td>'+(e.sn!=null?'Score: ':'')+esc(e.sc||'')+'</td><td>'+esc(e.cd)+'</td><td'+(e.st=='Expired'||e.st=='Expiring ≤60d'?' class="rd"':'')+'>'+(e.ed?e.ed+' ('+(e.dl>=0?'+':'')+e.dl+')':esc(e.ex||''))+'</td><td>'+esc(e.by||'')+'</td><td><span class="tag '+cls(e.st)+'">'+esc(e.st)+'</span></td><td class="ac"><span class="ed">✎</span></td></tr>').join('')||'<tr><td colspan="9">No matching records</td></tr>';
 $('xtb').querySelectorAll('tr[data-r]').forEach(r=>r.onclick=()=>CW&&openForm('rc',R[+r.dataset.r]));
 document.querySelectorAll('#vr th').forEach(th=>th.dataset.s=(th.dataset.k&&th.dataset.k==SK)?(SD>0?'▲':'▼'):'')}
 document.querySelectorAll('#vr th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(!k)return;if(SK==k){if(SD>0)SD=-1;else{SK=null;SD=1}}else{SK=k;SD=1}renderR()});
@@ -441,7 +440,7 @@ const ev=D.slice().sort((x,y)=>x.a<y.a?-1:x.a>y.a?1:0).map(e=>({'Content':e.lb,'
 const rc=R.slice().sort((x,y)=>x.b.localeCompare(y.b)||x.t.localeCompare(y.t)||(x.cs<y.cs?-1:1)).map(e=>({'Buyer':e.b,'Audit type':e.t,'Conducted date':e.cs,'Result':e.res||'','Score':e.sc||'','Expiry date':e.ed||'','Conducted by':e.by||''}));
 const wb=XLSX.utils.book_new(),w1=XLSX.utils.json_to_sheet(ev.length?ev:[{'Content':'','Type':'','Buyer':'','Start date':'','End date':'','Date pending':'','Remark':''}]),w2=XLSX.utils.json_to_sheet(rc.length?rc:[{'Buyer':'','Audit type':'','Conducted date':'','Result':'','Score':'','Expiry date':'','Conducted by':''}]);
 w1['!cols']=[{wch:60},{wch:20},{wch:22},{wch:12},{wch:12},{wch:12},{wch:30}];w2['!cols']=[{wch:24},{wch:22},{wch:14},{wch:10},{wch:18},{wch:12},{wch:20}];
-const guide=[['Sheet','Column','Meaning'],['Events','Content','Event name (required)'],['Events','Type','Audit / Certification / Calibration / Test / Training / Evaluation / Internal Assessment / Update / List / Other'],['Events','Buyer','Buyer name (blank = Other)'],['Events','Start date','yyyy-mm-dd or dd/mm/yyyy (required unless Date pending = Y)'],['Events','End date','Optional, for multi-day events'],['Events','Date pending','Y = date not confirmed (Start date or month is used as the expected month); W = week-level date; blank = confirmed'],['Events','Remark','Optional'],['Records','Buyer / Audit type / Conducted date','Required'],['Records','Result','Pass / Fail / Scored (blank = auto from Score)'],['Records','Score','e.g. 95.9 or 95.9%  (or text like Pass)'],['Records','Expiry date','Optional – drives the Expired / Expiring ≤90d alerts'],['Records','Conducted by','Optional'],['','','Upload with “Replace” overwrites existing data of the sheets present in the file.']];
+const guide=[['Sheet','Column','Meaning'],['Events','Content','Event name (required)'],['Events','Type','Audit / Certification / Calibration / Test / Training / Evaluation / Internal Assessment / Update / List / Other'],['Events','Buyer','Buyer name (blank = Other)'],['Events','Start date','yyyy-mm-dd or dd/mm/yyyy (required unless Date pending = Y)'],['Events','End date','Optional, for multi-day events'],['Events','Date pending','Y = date not confirmed (Start date or month is used as the expected month); W = week-level date; blank = confirmed'],['Events','Remark','Optional'],['Records','Buyer / Audit type / Conducted date','Required'],['Records','Result','Pass / Fail / Scored (blank = auto from Score)'],['Records','Score','e.g. 95.9 or 95.9%  (or text like Pass)'],['Records','Expiry date','Optional – drives the Expired / Expiring ≤60d alerts'],['Records','Conducted by','Optional'],['','','Upload with “Replace” overwrites existing data of the sheets present in the file.']];
 XLSX.utils.book_append_sheet(wb,w1,'Events');XLSX.utils.book_append_sheet(wb,w2,'Records');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guide),'Guide');
 XLSX.writeFile(wb,'QA_Dashboard_'+TS+'.xlsx')}
 $('xo').onclick=exportX;$('utp').onclick=exportX;
