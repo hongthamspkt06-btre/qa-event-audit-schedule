@@ -132,6 +132,11 @@ tbody tr:hover{background:var(--panel-2)}
 .cw .el tbody tr,.cw .pi,.cw .dt tbody tr,.cw .ch{cursor:pointer}
 
 .cal-panel{padding:16px 20px}
+.sgw{display:flex;gap:6px;margin:4px 0 8px}
+.sg{flex:1;background:#fff;border:1px solid var(--line);color:var(--text-dim);padding:8px 12px;border-radius:5px;cursor:pointer;font-weight:600}
+.sg:hover{border-color:var(--navy);color:var(--navy)}
+.sg.on,.sg.on:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+#cpy .uinfo{margin-top:6px}
 /* modal */
 .md{position:fixed;inset:0;background:rgba(20,28,45,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
 .mb{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:22px 24px;width:min(480px,100%);max-height:92vh;overflow:auto}
@@ -186,7 +191,15 @@ select{font-size:13px!important}
 </div>
 </div>
 
-<div class="md" id="md" hidden><div class="mb"><h3 id="mh"></h3><div id="mf"></div><div class="mer" id="me"></div><div class="mact"><button class="bs" id="mdl" hidden>Delete</button><button class="bs" id="mrs" hidden>Restore original</button><span class="sp"></span><button class="bs" id="mcn">Cancel</button><button id="msv">Save</button></div></div></div>
+<div class="md" id="md" hidden><div class="mb"><h3 id="mh"></h3>
+<div id="cpy" hidden><div class="sgw"><button class="sg on" id="m1" type="button">Add one event</button><button class="sg" id="m2" type="button">Copy a whole year</button></div>
+<div class="uinfo" id="cpb" hidden>
+<label>Copy from year</label><select id="cfy"></select>
+<label>Copy to year</label><input id="cty" type="number" min="2000" max="2100">
+<div class="n" id="cpi" style="margin-top:10px"></div>
+<div class="n">Events keep the same month/day. Audit records are copied as <b>planned</b> rows (same buyer, audit type, date and conducted by) with result, score and expiry left empty. Items that already exist in the target year are skipped.</div>
+<div class="mact"><span class="sp"></span><button class="pri" id="cpg" type="button">Copy</button></div></div></div>
+<div id="mf"></div><div class="mer" id="me"></div><div class="mact"><button class="bs" id="mdl" hidden>Delete</button><button class="bs" id="mrs" hidden>Restore original</button><span class="sp"></span><button class="bs" id="mcn">Cancel</button><button id="msv">Save</button></div></div></div>
 
 <div class="md" id="um" hidden><div class="mb wide"><h3>Upload Excel</h3>
 <div class="n">Choose an .xlsx file with sheet <b>Events</b> (Content, Type, Buyer, Start date, End date, Date pending, Remark) and/or sheet <b>Records</b> (Buyer, Audit type, Conducted date, Result, Score, Expiry date, Conducted by). Use <b>Export Excel</b> to get a file in exactly this format.</div>
@@ -316,7 +329,7 @@ else if(ty=='select')c='<label>'+lab+'</label><select id="f_'+id+'">'+(ex.includ
 else c='<label>'+lab+'</label><input id="f_'+id+'" type="'+ty+'"'+(ex?' list="'+ex+'"':'')+' value="'+esc(val)+'">';
 return '<div id="g_'+id+'">'+c+'</div>'}).join('');
 if(ev){const tg=()=>{const p=$('f_pend').checked;$('g_a').hidden=p;$('g_b').hidden=p;$('g_mo').hidden=!p};$('f_pend').onchange=tg;tg()}
-$('me').textContent='';$('mdl').hidden=!edit;$('mdl').textContent='Delete';$('mrs').hidden=!(base&&ST.ov[it.id]&&ST.ov[it.id].f);$('md').hidden=false}
+cpInit(ev&&!edit);$('me').textContent='';$('mdl').hidden=!edit;$('mdl').textContent='Delete';$('mrs').hidden=!(base&&ST.ov[it.id]&&ST.ov[it.id].f);$('md').hidden=false}
 function closeForm(){$('md').hidden=true;FM=null}
 const fail=e=>{$('me').textContent='Could not save: '+((e&&e.message)||'you may not have permission to edit')};
 $('mcn').onclick=closeForm;$('md').onclick=e=>{if(e.target==$('md'))closeForm()};document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('md').hidden)closeForm()});
@@ -335,6 +348,29 @@ $('mdl').onclick=()=>{if(!DCF){DCF=1;$('mdl').textContent='Confirm delete';retur
 const f=FM,it=f.it,col=f.kind=='ev'?'events':'records';closeForm();
 commit(f.base?{op:'set',col:'ovr',kind:f.kind,id:it.id,data:{del:true}}:{op:'delete',col,id:it.id})};
 $('mrs').onclick=()=>{const it=FM.it;closeForm();commit({op:'delete',col:'ovr',id:it.id})};
+
+/* ================= copy a whole year ================= */
+const shiftD=(s,d)=>{const y=+s.slice(0,4)+d,m=s.slice(5,7),dd=s.slice(8,10);return (m=='02'&&dd=='29'&&new Date(y,1,29).getMonth()!=1)?y+'-02-28':y+'-'+m+'-'+dd};
+function cpPlan(fy,ty){const d=ty-fy,evs=[],rcs=[];let skip=0;
+const ek=new Set(D.map(e=>e.a+'|'+e.lb)),rk=new Set(R.map(e=>e.b+'|'+e.t+'|'+e.cs));
+D.filter(e=>e.a.slice(0,4)==String(fy)).forEach(e=>{const o={lb:e.lb.replace(/\b(20\d{2})\b/g,(m,y)=>+y+d),t:e.t,k:e.k,a:shiftD(e.a,d),b:shiftD(e.b||e.a,d),mo:e.mo?1:0,wk:e.wk?1:0,r:e.r||''};if(ek.has(o.a+'|'+o.lb))skip++;else evs.push(o)});
+R.filter(e=>e.cs&&e.cs.slice(0,4)==String(fy)).forEach(e=>{const o={b:e.b,t:e.t,cs:shiftD(e.cs,d),res:'',sc:'',ed:'',by:e.by||''};if(rk.has(o.b+'|'+o.t+'|'+o.cs))skip++;else rcs.push(o)});
+return {evs,rcs,skip}}
+function cpUpdate(){const fy=+$('cfy').value,ty=+$('cty').value,g=$('cpg');
+if(!fy||!ty||ty<2000||ty>2100||ty==fy){$('cpi').textContent=ty==fy?'Choose a different target year.':'Enter a valid target year.';g.disabled=true;return}
+const p=cpPlan(fy,ty);$('cpi').innerHTML='Will copy <b>'+p.evs.length+'</b> events and <b>'+p.rcs.length+'</b> audit records from '+fy+' to '+ty+(p.skip?' ('+p.skip+' already exist and will be skipped)':'')+'.';g.disabled=!(p.evs.length+p.rcs.length)}
+function cpToggle(open){$('cpb').hidden=!open;$('mf').hidden=open;$('msv').hidden=open;$('me').textContent='';$('m1').classList.toggle('on',!open);$('m2').classList.toggle('on',open);if(!$('cpy').hidden)$('mh').textContent=open?'Copy a whole year':'Add event'}
+function cpInit(show){$('cpy').hidden=!show;cpToggle(false);if(!show)return;
+const ys=[...new Set(D.map(e=>+e.a.slice(0,4)).concat(R.filter(e=>e.cs).map(e=>+e.cs.slice(0,4))).filter(y=>y>=2000))].sort();
+const last=ys.length?ys[ys.length-1]:new Date().getFullYear();
+$('cfy').innerHTML=ys.map(y=>'<option'+(y==last?' selected':'')+'>'+y+'</option>').join('');$('cty').value=last+1;cpUpdate()}
+$('m1').onclick=()=>cpToggle(false);$('m2').onclick=()=>cpToggle(true);
+$('cfy').onchange=()=>{$('cty').value=(+$('cfy').value)+1;cpUpdate()};$('cty').oninput=cpUpdate;
+$('cpg').onclick=async()=>{if(!CW){$('me').textContent='Chưa kết nối Google Apps Script (API_URL) nên chỉ xem được';return}
+const fy=+$('cfy').value,ty=+$('cty').value,p=cpPlan(fy,ty),g=$('cpg');if(!(p.evs.length+p.rcs.length))return;
+g.disabled=true;g.textContent='Copying…';$('me').textContent='';
+try{await idle();applyData(await apiPost({op:'bulk',mode:'append',events:p.evs,records:p.rcs}));CY=ty;CM=0;closeForm();rebuild();setSt('ok','✓ Synced')}
+catch(e){$('me').textContent='Copy failed: '+e.message}finally{g.disabled=false;g.textContent='Copy'}};
 $('ae').onclick=()=>openForm('ev',null);$('xad').onclick=()=>openForm('rc',null);
 /* ================= Google Apps Script backend ================= */
 const API_URL='https://script.google.com/macros/s/AKfycbwmNDNHDnrZrstXlfKA95q_ClLi2S75JRfemKhq3t_jMBf-eiClDYS-J2hKPfHDWEDVZw/exec';   // <-- dán URL Web App (.../exec) sau khi deploy Code.gs
